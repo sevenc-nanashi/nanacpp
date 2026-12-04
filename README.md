@@ -17,7 +17,7 @@
 - `features/imos.hpp`：区間加算を効率化する`Imos`クラスで差分配列を構築
 - `features/imos_2d.hpp`：2次元Imos法の`Imos2D`クラスで長方形加算をまとめて反映
 - `features/interval_set.hpp`：重複/隣接区間をまとめて管理し、追加・削除時に被覆長を返す`IntervalSet`クラス
-- `features/key_packer.hpp`：複数の非負整数を各次元の最大値に基づいて1つの整数キーへ変換する`KeyPacker`クラス
+- `features/key_packer.hpp`：複数の非負整数を各次元の最大値に基づいて1つの整数キーへ変換する`KeyPacker`クラス。`size()`で取り得るキーの総数を取得
 - `features/rarray.hpp`：Ruby風のArray。
 - `features/rrange.hpp`：Ruby風のRangeで整数列を簡潔に生成
 - `features/prime.hpp`：コピー不可な`PrimeSieve`クラスで篩ベースの素数判定や素因数分解を提供

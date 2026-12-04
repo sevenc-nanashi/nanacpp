@@ -7,23 +7,15 @@ template <typename T = i64> class KeyPacker {
 private:
   std::vector<T> maxes;
 
-public:
-  explicit KeyPacker(const std::vector<T> &maxes) : maxes(maxes) {
-    each(max, this->maxes) {
+  fn validate_maxes() const -> void {
+    each(max, maxes) {
       if (max < 0) {
         throw std::invalid_argument("max must be non-negative");
       }
     }
   }
 
-  KeyPacker(std::initializer_list<T> maxes)
-      : KeyPacker(std::vector<T>(maxes)) {}
-
-  /// 各次元の最大値への参照を返す。
-  fn limits() const -> const std::vector<T> & { return maxes; }
-
-  /// 値列が各次元の範囲内に収まるかを返す。
-  fn within_range(const std::vector<T> &values) const -> bool {
+  fn within_range_values(std::span<const T> values) const -> bool {
     if (values.size() != maxes.size()) {
       throw std::invalid_argument(
           "number of values must match number of maxes");
@@ -38,16 +30,7 @@ public:
     return true;
   }
 
-  fn within_range(std::initializer_list<T> values) const -> bool {
-    return within_range(std::vector<T>(values));
-  }
-
-  template <typename... Args> fn within_range(Args... values) const -> bool {
-    return within_range(std::vector<T>{static_cast<T>(values)...});
-  }
-
-  /// 値列を1つの整数キーに変換する。
-  fn pack(const std::vector<T> &values) const -> T {
+  fn pack_values(std::span<const T> values) const -> T {
     if (values.size() != maxes.size()) {
       throw std::invalid_argument(
           "number of values must match number of maxes");
@@ -67,12 +50,43 @@ public:
     return key;
   }
 
+public:
+  explicit KeyPacker(const std::vector<T> &maxes) : maxes(maxes) {
+    validate_maxes();
+  }
+
+  KeyPacker(std::initializer_list<T> maxes) : maxes(maxes) { validate_maxes(); }
+
+  /// 各次元の最大値への参照を返す。
+  fn limits() const -> const std::vector<T> & { return maxes; }
+
+  /// 取り得るキーの総数を返す。
+  fn size() const -> T { return pack(limits()) + 1; }
+
+  /// 値列が各次元の範囲内に収まるかを返す。
+  fn within_range(const std::vector<T> &values) const -> bool {
+    return within_range_values(values);
+  }
+
+  fn within_range(std::initializer_list<T> values) const -> bool {
+    return within_range_values(values);
+  }
+
+  template <typename... Args> fn within_range(Args... values) const -> bool {
+    return within_range({static_cast<T>(values)...});
+  }
+
+  /// 値列を1つの整数キーに変換する。
+  fn pack(const std::vector<T> &values) const -> T {
+    return pack_values(values);
+  }
+
   fn pack(std::initializer_list<T> values) const -> T {
-    return pack(std::vector<T>(values));
+    return pack_values(values);
   }
 
   template <typename... Args> fn pack(Args... values) const -> T {
-    return pack(std::vector<T>{static_cast<T>(values)...});
+    return pack({static_cast<T>(values)...});
   }
 
   /// 整数キーを元の値列に戻す。
